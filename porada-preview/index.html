@@ -42,6 +42,9 @@ input:focus-visible+span{outline:3px solid orange}
 .booking button:disabled{cursor:wait;opacity:.65}
 .booking p:empty{display:none}
 .booking .summary{background:#eef6ef;color:#145844;padding:12px;border-radius:12px;font-weight:600}
+.phone-field{position:relative;display:flex;align-items:center;min-width:0}
+.phone-field span{position:absolute;left:16px;font:400 16px system-ui;pointer-events:none}
+.details .phone-field input{padding-left:66px}
 </style><meta name="robots" content="noindex">
 <header><strong><svg width="38" height="32" viewBox="0 0 38 32"><path d="M1 28 14 4 27 28H1" fill="#115842"/><path d="M15 28 26 9 37 28" fill="#80b593"/><circle cx="26" cy="5" r="4" fill="#ed9839"/></svg>Porada</strong><span class="badge">Тестовий каталог</span></header>
 <main><section class="hero"><div class="eyebrow">БУКОВЕЛЬ І ОКОЛИЦІ</div><h1>Куди за враженнями?</h1><input type="search" id="q" placeholder="Пошук місця або розваги" aria-label="Пошук"></section>
@@ -150,10 +153,19 @@ function detail(x,full){
   form.append(until,summary);
   const guests=field("Кількість осіб","number");guests.min=x.people_number_min||1;guests.max=x.people_number_max||100;guests.value=guests.min;
   const customer=field("Ім’я","text");customer.maxLength=100;
-  const phone=field("Телефон (+380…)","tel");phone.pattern="\\+380[0-9]{9}";
+  const phone=field("Телефон","tel");phone.pattern="[0-9]{9}";
+  const phoneBox=node("span","","phone-field");
+  phone.replaceWith(phoneBox);
+  phoneBox.append(node("span","+380"),phone);
+  phone.title="Введіть 9 цифр після +380";
   const note=field("Коментар","text");note.required=false;note.maxLength=500;
-  const submit=node("button","Забронювати","primary");submit.type="submit";customer.autocomplete="name";phone.autocomplete="tel";phone.placeholder="+380671234567";
-  phone.oninput=()=>{let digits=phone.value.replace(/\D/g,"");if(digits.startsWith("0"))digits="38"+digits;phone.value=digits?"+"+digits:""};
+  const submit=node("button","Забронювати","primary");submit.type="submit";customer.autocomplete="name";phone.autocomplete="tel";phone.placeholder="671234567";
+  phone.oninput=()=>{
+    let digits=phone.value.replace(/\D/g,"");
+    if(digits.startsWith("380")&&digits.length===12)digits=digits.slice(3);
+    else if(digits.startsWith("0"))digits=digits.slice(1);
+    if(phone.value!==digits)phone.value=digits;
+  };
   note.parentNode.firstChild.textContent="Коментар (необов’язково)";
   form.append(feedback,submit);
   function lock(busy){
@@ -162,7 +174,7 @@ function detail(x,full){
   }
   let client, pendingKey, pendingId;
   form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;lock(true);feedback.textContent="";
-    const payload={sid:x.id,day_key:date.value,first_min:Number(start.value),last_min:Number(end.value),guests:Number(guests.value),customer:customer.value.trim(),phone:phone.value.trim(),note:note.value.trim()};
+    const payload={sid:x.id,day_key:date.value,first_min:Number(start.value),last_min:Number(end.value),guests:Number(guests.value),customer:customer.value.trim(),phone:"+380"+phone.value,note:note.value.trim()};
     const fingerprint=JSON.stringify(payload);if(fingerprint!==pendingKey){pendingKey=fingerprint;pendingId=crypto.randomUUID()}
     try{
       if(!client){const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");client=createClient("https://sxurwurncwgbudxsxsvk.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN4dXJ3dXJuY3dnYnVkeHN4c3ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjQ1NzAyMDksImV4cCI6MjA0MDE0NjIwOX0.DyH2EiPizllJcjS6cCIYwGT2SobXWdDFwNJLsVy3jBs")}
