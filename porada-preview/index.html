@@ -48,7 +48,7 @@ function detail(x){
   box.append(node("small",meta(x)),node("h2",x.name),node("strong",x.price));
   for(const line of [x.price_disclaimer,x.description,x.address,
     x.people_number_max?"До "+x.people_number_max+" осіб":"",
-    x.duration_min?x.duration_min+" хв":"",
+    x.duration_min>24 || x.duration_max>24 ? "Тривалість уточнюйте" : x.duration_min ? x.duration_min+(x.duration_max>x.duration_min?"–"+x.duration_max:"")+" год":"",
     x.pay.join(" · ")]) if(line) box.append(node("p",line));
   box.append(button("До каталогу",()=>modal.close(),"primary"));
   panel.replaceChildren(cover(x),box);
