@@ -30,7 +30,7 @@ input:focus-visible+span{outline:3px solid orange}
 .reading .service{display:block;padding:0;max-width:680px;background:white;min-height:100dvh}
 .back{position:sticky;top:0;text-align:left;border:0;border-radius:0;width:100%;padding:16px 20px;font-weight:650}
 @media(max-width:420px){.actions button{padding:10px;font-size:14px}}
-</style><meta name="robots" content="noindex">
+.detail-block{padding:16px;border:1px solid #e0e7df;border-radius:16px;background:#fafbf8;display:grid;gap:6px}.detail-block h3{font-size:14px;color:#596f64}.detail-block p{font-size:16px}.detail-block .amount{font-size:26px}.pay-list{display:flex;flex-wrap:wrap;gap:8px}.pay-list span{background:#e8f1eb;padding:6px 12px;border-radius:12px}.detail-block a{color:#145844;font-weight:600}.back{z-index:2;background:white}</style><meta name="robots" content="noindex">
 <header><strong><svg width="38" height="32" viewBox="0 0 38 32"><path d="M1 28 14 4 27 28H1" fill="#115842"/><path d="M15 28 26 9 37 28" fill="#80b593"/><circle cx="26" cy="5" r="4" fill="#ed9839"/></svg>Porada</strong><span class="badge">Тестовий каталог</span></header>
 <main><section class="hero"><div class="eyebrow">БУКОВЕЛЬ І ОКОЛИЦІ</div><h1>Куди за враженнями?</h1><input type="search" id="q" placeholder="Пошук місця або розваги" aria-label="Пошук"></section>
 <div class="controls" id="chips"></div><div class="row"><h2 id="title"></h2><select id="sort" aria-label="Сортування"><option>За назвою</option><option>Спочатку дешевші</option><option>За рейтингом</option><option>Ближче до Буковеля</option></select></div><div id="grid"></div></main>
@@ -97,11 +97,19 @@ function openService(x){
 }
 function detail(x,full){
   const box=node("section","","details");
-  box.append(node("small",meta(x)),node("h2",x.name),price(x));
-  for(const line of [x.price_disclaimer,x.description,x.address,
+  box.append(node("small",meta(x)),node("h2",x.name));
+  const section=(title,...children)=>{const el=node("section","","detail-block");el.append(node("h3",title),...children);box.append(el);};
+  section("Вартість",price(x),...(x.price_disclaimer?[node("p",x.price_disclaimer)]:[]));
+  if(x.description)section("Про послугу",node("p",x.description));
+  const address=[x.city,x.address].filter(Boolean).join(", ");
+  const map=node("a","Відкрити на карті");map.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(x.latitude!=null&&x.longitude!=null?x.latitude+","+x.longitude:address);map.target="_blank";map.rel="noopener noreferrer";
+  section("Адреса",node("p",address||"Уточнюйте адресу"),...(address?[map]:[]));
+  const pay=node("div","","pay-list");for(const p of x.pay)pay.append(node("span",p));
+  section("Способи оплати",x.pay.length?pay:node("p","Уточнюйте у власника"));
+  for(const line of [
     x.people_number_max?"До "+x.people_number_max+" осіб":"",
     x.duration_min>24 || x.duration_max>24 ? "Тривалість уточнюйте" : x.duration_min ? x.duration_min+(x.duration_max>x.duration_min?"–"+x.duration_max:"")+" год":"",
-    x.pay.join(" · ")]) if(line) box.append(node("p",line));
+    ]) if(line) box.append(node("p",line));
   box.append(button("До каталогу",back,"primary"));
   if(full){
     const nav=button("←  До каталогу",back,"back");
