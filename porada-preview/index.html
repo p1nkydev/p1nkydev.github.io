@@ -7,16 +7,39 @@
 .info button{background:none}article,.details{overflow-wrap:anywhere}.details p{white-space:pre-line}
 #chips{overflow:auto;flex-wrap:nowrap;padding-bottom:8px}#chips button{flex:none}
 .hero{background:linear-gradient(120deg,#103e35,#276b56)}.hero:after{background:repeating-radial-gradient(ellipse at 90% 120%,transparent 0 14px,#ffffff12 15px 16px);pointer-events:none}
+
+.tile{display:flex;flex-direction:column;width:100%;height:100%;padding:0;text-align:left;overflow:hidden;border-radius:22px;border-color:#e3e7df;box-shadow:0 4px 14px #163f3509}
+.photo{position:relative;width:100%;aspect-ratio:16/10;background:#e6ece5}
+.tag{position:absolute;left:13px;top:13px;background:#fffffff2;padding:5px 11px;border-radius:30px;font-size:13px;font-weight:600}
+.info{display:flex;flex-direction:column;flex:1;width:100%;padding:15px 18px 17px}
+.info h3{margin:4px 0 15px;line-height:1.25}
+.amount{margin-top:auto;color:#116047;font-size:22px;font-weight:750;line-height:1.3}
+.amount small{font-weight:450;font-size:13px}
+.info .amount{border-top:1px solid #e9ede6;padding-top:12px}
+.info .amount:after{content:"↗";float:right;font-size:18px}
+fieldset{padding:0;border:0;margin:0;display:flex;flex-wrap:wrap;gap:7px}
+legend{padding:0;margin-bottom:9px;font-weight:650}
+fieldset label{position:relative;cursor:pointer}
+fieldset span{border:1px solid #d5dfd9;padding:8px 12px;border-radius:18px;font-weight:500}
+.details fieldset input{position:absolute;opacity:0;inset:0;height:100%;margin:0;cursor:pointer}
+input:checked+span{color:white;background:#145844;border-color:#145844}
+input:focus-visible+span{outline:3px solid orange}
+.actions{position:sticky;bottom:0;display:flex;gap:8px;background:white;padding:12px 0}
+.actions .primary{flex:1}
+.service,.reading>header,.reading>main:not(.service),.reading>footer{display:none}
+.reading .service{display:block;padding:0;max-width:680px;background:white;min-height:100dvh}
+.back{position:sticky;top:0;text-align:left;border:0;border-radius:0;width:100%;padding:16px 20px;font-weight:650}
+@media(max-width:420px){.actions button{padding:10px;font-size:14px}}
 </style><meta name="robots" content="noindex">
 <header><strong><svg width="38" height="32" viewBox="0 0 38 32"><path d="M1 28 14 4 27 28H1" fill="#115842"/><path d="M15 28 26 9 37 28" fill="#80b593"/><circle cx="26" cy="5" r="4" fill="#ed9839"/></svg>Porada</strong><span class="badge">Тестовий каталог</span></header>
 <main><section class="hero"><div class="eyebrow">БУКОВЕЛЬ І ОКОЛИЦІ</div><h1>Куди за враженнями?</h1><input type="search" id="q" placeholder="Пошук місця або розваги" aria-label="Пошук"></section>
-<div class="controls" id="chips"></div><div class="row"><h2 id="title"></h2><select id="sort" aria-label="Сортування"><option>За назвою</option><option>Спочатку дешевші</option><option>За рейтингом</option><option>Найближчі</option></select></div><div id="grid"></div></main>
-<footer>Тестові дані Porada · Відстань по прямій від центру Буковеля. Бронювання недоступне.</footer><dialog><button class="close" aria-label="Закрити">×</button><div id="panel"></div></dialog>
+<div class="controls" id="chips"></div><div class="row"><h2 id="title"></h2><select id="sort" aria-label="Сортування"><option>За назвою</option><option>Спочатку дешевші</option><option>За рейтингом</option><option>Ближче до Буковеля</option></select></div><div id="grid"></div></main>
+<footer>Тестові дані Porada. Бронювання недоступне.</footer><dialog><button class="close" aria-label="Закрити">×</button><div id="panel"></div></dialog>
 <script type="module">
-import {catalog,select} from "./catalog-v1.js";
+import {catalog,select,bands} from "./catalog-v2.js";
 const $=s=>document.querySelector(s);
 const modal=$("dialog"), panel=$("#panel"), grid=$("#grid"), sort=$("#sort"), q=$("#q"), chips=$("#chips");
-let rows=[], category="", filters={};
+let rows=[], category=[], filters={};
 function node(tag,text,style=""){
   const el=document.createElement(tag);
   el.textContent=text??"";
@@ -41,68 +64,129 @@ function cover(x){
   return img;
 }
 function meta(x){
-  return [x.city,x.km!=null?x.km+" км":"",x.rating_count?"★ "+x.rating+" ("+x.rating_count+")":""].filter(Boolean).join(" · ");
+  return [x.city,x.rating_count?"★ "+x.rating+" ("+x.rating_count+")":""].filter(Boolean).join(" · ");
 }
-function detail(x){
+const mobile=matchMedia("(max-width:680px)");
+const page=node("main","","service");
+$("footer").after(page);
+function price(x){
+  const [amount,unit]=x.price.split(" / ");
+  const block=node("div",amount,"amount");
+  if(unit) block.append(node("small"," / "+unit));
+  return block;
+}
+function back(){
+  if(modal.open) return modal.close();
+  if(history.state?.service) history.back();
+  else {history.replaceState(null,"",location.pathname+location.search);route()}
+}
+function route(){
+  const service=rows.find(x=>location.hash==="#service/"+x.id);
+  document.body.classList.toggle("reading",!!service);
+  page.replaceChildren();
+  if(service) detail(service,true);
+  else requestAnimationFrame(()=>scrollTo(0,history.state?.position||0));
+}
+history.scrollRestoration="manual";
+window.addEventListener("popstate",route);
+function openService(x){
+  if(!mobile.matches) return detail(x,false);
+  history.replaceState({position:scrollY},"");
+  history.pushState({service:true},"","#service/"+x.id);
+  route();
+}
+function detail(x,full){
   const box=node("section","","details");
-  box.append(node("small",meta(x)),node("h2",x.name),node("strong",x.price));
+  box.append(node("small",meta(x)),node("h2",x.name),price(x));
   for(const line of [x.price_disclaimer,x.description,x.address,
     x.people_number_max?"До "+x.people_number_max+" осіб":"",
     x.duration_min>24 || x.duration_max>24 ? "Тривалість уточнюйте" : x.duration_min ? x.duration_min+(x.duration_max>x.duration_min?"–"+x.duration_max:"")+" год":"",
     x.pay.join(" · ")]) if(line) box.append(node("p",line));
-  box.append(button("До каталогу",()=>modal.close(),"primary"));
+  box.append(button("До каталогу",back,"primary"));
+  if(full){
+    const nav=button("←  До каталогу",back,"back");
+    page.append(nav,cover(x),box);
+    scrollTo(0,0);
+    nav.focus({preventScroll:true});
+    return;
+  }
   panel.replaceChildren(cover(x),box);
   modal.showModal();
   modal.scrollTop=0;
 }
 function card(x){
-  const el=node("article"), open=()=>detail(x);
-  const image=button("",open,"picture");
-  image.setAttribute("aria-label",x.name);
-  image.append(cover(x));
-  const info=node("div","","info"), title=button("",open);
-  title.append(node("h3",x.name));
-  info.append(node("small",meta(x)),node("div"),title,node("div",x.price,"price"));
-  el.append(image,info);
+  const el=node("article"), action=button("",()=>openService(x),"tile");
+  const photo=node("div","","photo");
+  photo.append(cover(x),node("span",x.cat,"tag"));
+  const info=node("div","","info");
+  info.append(node("small",meta(x)),node("h3",x.name),price(x));
+  action.append(photo,info);
+  el.append(action);
   return el;
 }
-const results=f=>select(rows,q.value,category,f,sort.selectedIndex);
+const results=(f,c=category)=>select(rows,q.value,c,f,sort.selectedIndex);
 const values=k=>[...new Set(rows.map(x=>x[k]).filter(Boolean))].sort();
 function filterDialog(){
-  const draft={...filters}, box=node("section","","details");
+  const draft=structuredClone({...filters,category});
+  const box=node("section","","details");
   box.append(node("h2","Фільтри"));
-  const apply=button("",()=>{filters=draft;modal.close();render()},"primary");
-  const count=()=>apply.textContent="Показати результати · "+results(draft).length;
-  for(const [k,label,options] of [
-    ["city","Населений пункт",values("city")],
-    ["cost","Ціна до, грн",[300,500,800,1200,2000,3000,5000]],
-    ["rating","Мінімальний рейтинг",[3,4,4.5,4.9]],
-    ["km","Відстань від Буковеля до, км",[5,10,15,20,50]],
-    ["pay","Спосіб оплати",[...new Set(rows.flatMap(x=>x.pay))]]
+  const apply=button("",()=>{
+    const {category:chosen,...rest}=draft;
+    category=chosen;
+    filters=rest;
+    modal.close();
+    render();
+  },"primary");
+  const count=()=>apply.textContent="Показати · "+results(draft,draft.category).length;
+  for(const [key,label,options] of [
+    ["category","Категорії",values("cat")],
+    ["city","Населені пункти",values("city")],
+    ["budget","Ціна",Object.keys(bands.budget)],
+    ["stars","Рейтинг",Object.keys(bands.stars)],
+    ["pay","Оплата",[...new Set(rows.flatMap(x=>x.pay))]]
   ]){
-    const field=node("label",label), el=node("select");
-    el.id=k;
-    el.add(new Option("Усі",""));
-    for(const v of options) el.add(new Option(v,v));
-    el.value=draft[k]||"";
-    el.onchange=()=>{draft[k]=el.value;count()};
-    field.append(el);
-    box.append(field);
+    draft[key]??=[];
+    const group=node("fieldset");
+    group.append(node("legend",label));
+    for(const option of options){
+      const field=node("label"), input=node("input");
+      input.type="checkbox";
+      input.checked=draft[key].includes(option);
+      input.onchange=()=>{
+        draft[key]=input.checked?[...draft[key],option]:draft[key].filter(v=>v!==option);
+        count();
+      };
+      field.append(input,node("span",option));
+      group.append(field);
+    }
+    box.append(group);
   }
+  const bar=node("div","","actions");
+  bar.append(button("Очистити",()=>{
+    for(const k in draft) draft[k]=[];
+    box.querySelectorAll("input").forEach(el=>el.checked=false);
+    count();
+  }),apply);
+  box.append(bar);
   count();
-  box.append(apply,button("Очистити",()=>box.querySelectorAll("select").forEach(el=>{el.value="";el.onchange()})));
   panel.replaceChildren(box);
   modal.showModal();
   modal.scrollTop=0;
 }
-function reset(){category="";filters={};q.value="";sort.selectedIndex=0;render()}
+function reset(){category=[];filters={};q.value="";sort.selectedIndex=0;render()}
 function render(){
   const matches=results(filters);
   $("#title").textContent="Дозвілля · "+matches.length;
-  const n=Object.values(filters).filter(Boolean).length;
+  const n=Object.values(filters).flat().length+category.length;
   chips.replaceChildren(button("Фільтри"+(n?" · "+n:""),filterDialog,n?"active":""));
   for(const c of ["",...values("cat")]){
-    chips.append(button(c||"Усі",()=>{category=c;render()},category===c?"active":""));
+    const selected=c?category.includes(c):!category.length;
+    const chip=button(c||"Усі",()=>{
+      category=!c?[]:selected?category.filter(v=>v!==c):[...category,c];
+      render();
+    },selected?"active":"");
+    chip.setAttribute("aria-pressed",selected);
+    chips.append(chip);
   }
   grid.replaceChildren(...matches.map(card));
   if(!matches.length){
@@ -117,6 +201,7 @@ async function load(){
   $("#title").textContent="Завантажуємо каталог…";
   try{
     rows=await catalog();
+    route();
     render();
     q.disabled=sort.disabled=false;
   }catch(error){
