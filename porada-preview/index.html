@@ -3,51 +3,130 @@
 *{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#182f29;font:16px/1.45 system-ui,sans-serif}button,input,select,textarea{color:inherit;background:white;font:inherit;border:1px solid #d6dcd6;border-radius:14px;padding:11px 16px;max-width:100%}button,select{cursor:pointer}button:hover{border-color:#387955}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f6a350}header,main,footer{max-width:1240px;padding:0 5%;margin:auto}header,.row,.controls,footer{display:flex;gap:12px;align-items:center}header,footer,.row{justify-content:space-between}header{height:86px}header strong{font-size:28px;letter-spacing:-1.5px;display:flex;gap:8px;align-items:center}small,footer,.muted{font-size:14px;color:#596f64}.badge{background:#ffebce;padding:5px 11px;border-radius:30px;font-size:13px;color:#774018;font-weight:650}.hero{margin:4px 0 25px;position:relative;background:#163f35;color:white;overflow:hidden;border-radius:26px;padding:34px 4%}.hero svg{height:100%;position:absolute;right:0;top:0}.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#163f35 36%,transparent 72%)}.hero>*:not(svg){position:relative;z-index:1}h1,h2,h3,p{margin:0}h1{font:600 clamp(32px,4.4vw,59px)/1.1 Georgia;letter-spacing:-1.5px;margin:9px 0 20px}h2{font-size:25px;letter-spacing:-.65px}h3{font-size:19px;letter-spacing:-.4px}p{margin:8px 0 14px}.eyebrow{letter-spacing:2px;font-size:12px;font-weight:700;color:#ffdeb1}.hero input{width:440px;padding-left:18px;color:#17372c;border:0}.controls{flex-wrap:wrap;margin:12px 0 25px;gap:8px}.controls>*{border-radius:26px;font-size:14px;padding:10px 16px}.primary,.controls .active{color:white;background:#145844;border-color:#145844;font-weight:600}.primary:hover{background:#103a30}.controls .end{margin-left:auto}#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 22px;margin:16px 0 40px}article{position:relative}.picture{border:0;padding:0;width:100%;display:block;overflow:hidden;border-radius:20px}.picture svg,dialog svg{display:block;width:100%;height:auto}.picture svg{transition:transform .3s}.picture:hover svg{transform:scale(1.04)}.info{padding:13px 2px 0}.info button{padding:0;text-align:left;border:0}.info h3{margin:5px 0 9px}.star{color:#c66b14}.price{font-weight:700}.next{font-size:13px;color:#146347}.empty{grid-column:1/-1;text-align:center;padding:55px 0}.empty button{margin:16px auto}dialog{border:none;color:inherit;width:min(510px,96vw);max-height:92dvh;border-radius:24px;padding:0}dialog::backdrop{background:#081c18aa}dialog .close{position:absolute;right:14px;top:14px;padding:0;width:38px;height:38px;font-size:23px;border-radius:50%;z-index:1}.details{padding:26px;display:grid;gap:15px}.details label{display:grid;gap:6px;font-weight:600;font-size:14px}.details input,.details select{font-size:16px;font-weight:400;width:100%}.details p{margin:0}footer{border-top:1px solid #dde2dc;padding-block:20px 35px;font-size:13px}body:has(dialog[open]){overflow:hidden}button:disabled{opacity:.5;cursor:default}
 @media(max-width:920px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:0}.hero svg{right:-110px}.hero input{width:60%}.hero:after{background:linear-gradient(90deg,#163f35 20%,#163f3500)}}
 @media(max-width:680px){header{height:65px}header strong{font-size:24px}.hero{padding:22px 17px;margin-bottom:14px}.hero svg{right:-81px}.hero:after{background:linear-gradient(90deg,#163f35aa,#163f3522)}.hero input{width:100%}.hero h1{text-shadow:0 1px 5px #124433}#grid{grid-template-columns:1fr;gap:23px}.controls{flex-wrap:nowrap;overflow:auto;margin:0 -5.5% 18px;padding:0 5.5% 5px;scrollbar-width:none}.controls>*{flex:none;padding:9px 14px}.controls .end{order:-1}.row select{font-size:13px;padding:8px;width:44%}h2{font-size:21px}footer{padding-bottom:30px}.details{padding:21px}dialog{max-width:94vw}}
-</style>
-<header><strong><svg width="38" height="32" viewBox="0 0 38 32"><path d="M1 28 14 4 27 28H1" fill="#115842"/><path d="M15 28 26 9 37 28" fill="#80b593"/><circle cx="26" cy="5" r="4" fill="#ed9839"/></svg>Porada</strong><span class="badge">Демо</span></header>
+.picture img,.cover{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#dce9df}
+.info button{background:none}article,.details{overflow-wrap:anywhere}.details p{white-space:pre-line}
+#chips{overflow:auto;flex-wrap:nowrap;padding-bottom:8px}#chips button{flex:none}
+.hero{background:linear-gradient(120deg,#103e35,#276b56)}.hero:after{background:repeating-radial-gradient(ellipse at 90% 120%,transparent 0 14px,#ffffff12 15px 16px);pointer-events:none}
+</style><meta name="robots" content="noindex">
+<header><strong><svg width="38" height="32" viewBox="0 0 38 32"><path d="M1 28 14 4 27 28H1" fill="#115842"/><path d="M15 28 26 9 37 28" fill="#80b593"/><circle cx="26" cy="5" r="4" fill="#ed9839"/></svg>Porada</strong><span class="badge">Тестовий каталог</span></header>
 <main><section class="hero"><div class="eyebrow">БУКОВЕЛЬ І ОКОЛИЦІ</div><h1>Куди за враженнями?</h1><input type="search" id="q" placeholder="Пошук місця або розваги" aria-label="Пошук"></section>
-<div class="controls" id="chips"></div><div class="row"><h2 id="title"></h2><select id="sort" aria-label="Сортування"><option>Рекомендовані</option><option>Спочатку дешевші</option><option>За рейтингом</option><option>Найближчі</option></select></div><div id="grid"></div></main>
-<footer>Демонстраційні дані. Ціни, рейтинги та відстані наведено для прикладу.</footer><dialog><button class="close" aria-label="Закрити" onclick="modal.close()">×</button><div id="panel"></div></dialog>
-<script>
-const $=s=>document.querySelector(s),modal=$('dialog'),grid=$('#grid'),q=$('#q'),sort=$('#sort'),panel=$('#panel');
-const list=[
-['Чан під смереками','Поляниця','Чани',1400,4.9,2.4,120,6,'Теплий чан на відкритій терасі біля лісу. Рушники й трав’яний чай входять у вартість.','Обидва'],
-['Стежка на Хом’як','Татарів','Походи',650,4.8,13,360,8,'Груповий маршрут із провідником через полонину до вершини. Візьміть воду й трекінгове взуття.','Картка'],
-['Захід сонця в сідлі','Яблуниця','Коні',800,4.9,10,60,4,'Спокійна кінна прогулянка з інструктором. Перші десять хвилин відведено на знайомство з кіньми.','Готівка'],
-['Квадроцикли на перевалі','Поляниця','Квадроцикли',1800,4.4,3,60,2,'Виїзд з інструктором на облаштовану трасу. Шоломи та захисні окуляри включені.','Обидва'],
-['Чан на березі Пруту','Татарів','Чани',1200,4.7,14,90,4,'Відпочинок із видом на річку. На терасі є зона для чаювання та роздягальня.','Готівка'],
-['Світанок на полонині','Яблуниця','Походи',550,4.6,11,180,10,'Прогулянка з місцевим гідом до оглядового майданчика. У вартість входить гарячий чай.','Картка']
-].map(([name,town,cat,cost,rating,km,min,max,desc,pay],i)=>({name,town,cat,cost,rating,km,min,max,desc,pay,i,group:cat==='Чани'||cat==='Квадроцикли'}));
-const palettes=['#e9bac4 #fbd99c #976879 #633f57 #273a3d','#8ccac9 #ffecbf #6f9392 #38666a #174d4a','#f4a06e #ffdb95 #c26c57 #80483d #442e34','#c7d2e2 #ffd7a6 #8b8fa8 #475677 #25344e','#96bcd8 #ffe3c8 #76899c #445e72 #213648','#f7c9aa #ffefbb #a3ab81 #627758 #274738','#7fc7bd #ffcc8c #6eaaa0 #317d70 #104e43'];
-function art(i){
-let [sky,light,far,mid,dark]=palettes[i].split(' '),scene='',trees='';
-for(let j=0;j<36;j++){let x=j*17,h=18+((j*51+i*21)%88);trees+='<path fill="'+(j%3?dark:mid)+'" transform="translate('+x+' '+(270+25*Math.sin(j/4))+') scale('+h/100+')" d="M0 -100 -18 -53 -10 -57 -29 -20 -17 -24 -36 0 36 0 17 -24 29 -20 10 -57 18 -53Z"/>'}
-if(i===0||i===4)scene='<g transform="translate('+(i?125:340)+' 238)"><path d="M-98 0v66q98 42 196 0V0" fill="#aa613b"/><path d="M-96 43q96 38 192 0M-96 59q96 39 192 0" fill="none" stroke="#482f2a" stroke-width="6"/><ellipse rx="100" ry="29" fill="#f4bc7d"/><ellipse rx="88" ry="20" fill="#98d8c8"/><path d="M-34 -14q-24 -29 5 -55t-2 -54M6 -6q-22 -23 0 -47t-2 -46M45 -13q-15 -19 4 -44" stroke="#fff" opacity=".65" stroke-linecap="round" stroke-width="9" fill="none"/></g>';
-if(i===2)scene='<path transform="translate(202 171) scale(1.2)" fill="#302325" d="M8 18Q0 6 -18 24L-35 70Q-18 65 -11 34L-7 56 -10 105H0L3 73 14 51 25 101H35L29 62 40 50Q59 58 73 51L79 104H88L91 54 115 91 125 87 101 46 119 4 148 17 155 7 135 -19 126 -35 121 -23 108 -34 111 -21Q92 -19 69 13Z"/>';
-if(i===3)scene='<g transform="translate(302 256)" stroke="#1b2328" stroke-width="10"><path fill="#fb8a38" d="M-106 -38H-36L0 -19 41 -32 74 -34 115 0 60 19H-83Z"/><path d="M40 -30 15 -64H0" fill="none"/><circle cx="-67" r="35" fill="#414855"/><circle cx="78" r="35" fill="#414855"/></g>';
-if(i===1||i===5)scene='<path fill="#f4c583" d="M117 340Q166 300 287 278T310 230Q421 260 328 282T229 340"/><g transform="translate(255 185)" stroke="#142e31" stroke-width="12" stroke-linecap="round" fill="none"><circle cy="-14" r="6"/><path d="M4 5 -6 58 -25 105M-4 55 12 75 15 99M1 16 21 36 40 20"/><path stroke-width="4" d="M41 14 34 98"/><path d="M-12 4 -19 37" stroke="#ed8246" stroke-width="20"/></g>';
-return '<svg aria-hidden="true" viewBox="0 0 600 340"><defs><linearGradient id="s'+i+'" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset=".65" stop-color="'+light+'"/></linearGradient></defs><path fill="url(#s'+i+')" d="M0 0H600V340H0Z"/><circle fill="#fff2c2" cx="'+(i%2?155:420)+'" cy="87" r="47"/><g transform="'+(i%2?'translate(600 0) scale(-1 1)':'')+'"><path fill="'+far+'" d="M0 164 97 68 194 155 275 118 300 127 350 85 489 184 600 104V340H0"/><path fill="#fff6dc" opacity=".9" d="M56 109 97 68 153 118 110 96 100 110 88 95ZM310 118 350 85 406 125 350 106 345 116 337 110Z"/><path fill="'+mid+'" d="M0 116Q80 127 170 182T404 167L600 152V340H0"/>'+trees+'<path fill="'+dark+'" d="M0 202Q310 261 600 188V340H0"/></g>'+scene+'</svg>'}
-$('.hero').insertAdjacentHTML('afterbegin',art(6));
-let category='Всі',filters={town:'Всі',cost:2000,rating:0,km:20,pay:'Всі'};
-const initial={...filters};
-function find(f){
-return list.filter(x=>(category==='Всі'||x.cat===category)&&(f.town==='Всі'||x.town===f.town)&&x.cost<=f.cost&&x.rating>=f.rating&&x.km<=f.km&&(f.pay==='Всі'||x.pay==='Обидва'||f.pay===x.pay)&&[x.name,x.cat,x.town,x.desc].join(' ').toLowerCase().includes(q.value.trim().toLowerCase())).sort([(a,b)=>a.i-b.i,(a,b)=>a.cost-b.cost,(a,b)=>b.rating-a.rating,(a,b)=>a.km-b.km][sort.selectedIndex])}
-function price(x){return x.cost+' грн <small>/ '+(x.cat==='Чани'?'групу':x.cat==='Квадроцикли'?'квадроцикл':'особу')+'</small>'}
-function render(){
-let n=Object.keys(initial).filter(k=>filters[k]!=initial[k]).length;
-$('#chips').innerHTML=['Всі',...new Set(list.map(x=>x.cat))].map(c=>'<button class="'+(c===category?'active':'')+'" onclick="category=this.textContent;render()">'+c+'</button>').join('')+'<button class="end '+(n?'active':'')+'" onclick="filterDialog()">Фільтри'+(n?' · '+n:'')+'</button>';
-let found=find(filters);$('#title').textContent='Дозвілля · '+found.length;
-grid.innerHTML=found.map(x=>'<article><button class="picture" aria-label="'+x.name+'" onclick="detail('+x.i+')">'+art(x.i)+'</button><div class="info"><div class="row"><small>'+x.town+' · '+x.km+' км</small><small><span class="star">★</span> '+x.rating+'</small></div><button class="flat" onclick="detail('+x.i+')"><h3>'+x.name+'</h3></button><div class="row"><span class="price">'+price(x)+'</span><small>'+x.min+' хв</small></div></div></article>').join('')||'<div class="empty"><h2>Сервісів не знайдено</h2><p>Спробуйте змінити фільтри або пошуковий запит</p><button onclick="resetAll()">Очистити все</button></div>';
+<div class="controls" id="chips"></div><div class="row"><h2 id="title"></h2><select id="sort" aria-label="Сортування"><option>За назвою</option><option>Спочатку дешевші</option><option>За рейтингом</option><option>Найближчі</option></select></div><div id="grid"></div></main>
+<footer>Тестові дані Porada · Відстань по прямій від центру Буковеля. Бронювання недоступне.</footer><dialog><button class="close" aria-label="Закрити">×</button><div id="panel"></div></dialog>
+<script type="module">
+import {catalog,select} from "./catalog-v1.js";
+const $=s=>document.querySelector(s);
+const modal=$("dialog"), panel=$("#panel"), grid=$("#grid"), sort=$("#sort"), q=$("#q"), chips=$("#chips");
+let rows=[], category="", filters={};
+function node(tag,text,style=""){
+  const el=document.createElement(tag);
+  el.textContent=text??"";
+  el.className=style;
+  return el;
 }
-function resetAll(){filters={...initial};q.value='';category='Всі';sort.selectedIndex=0;render()}
-function show(html){panel.innerHTML=html;modal.showModal();modal.scrollTop=0}
-function detail(i){let x=list[i];show(art(i)+'<section class="details"><small>'+x.town+' · '+x.km+' км від Буковеля · ★ '+x.rating+'</small><h2>'+x.name+'</h2><p>'+x.desc+'</p><div class="price">'+price(x)+'</div><p>'+x.min+' хв · до '+x.max+' осіб</p><small>Оплата · '+(x.pay==='Обидва'?'Готівка або картка':x.pay)+'</small><small>Демонстраційна пропозиція</small><button class="primary" onclick="modal.close()">До каталогу</button></section>')}
+function button(label,action,style){
+  const el=node("button",label,style);
+  el.onclick=action;
+  return el;
+}
+function cover(x){
+  const img=node("img",null,"cover");
+  img.alt=x.name;
+  img.loading="lazy";
+  let index=0;
+  img.onerror=()=>{
+    if(index<2) img.src=x.photo+(++index)+".webp";
+    else img.replaceWith(node("div",x.cat,"empty"));
+  };
+  img.src=x.photo+"0.webp";
+  return img;
+}
+function meta(x){
+  return [x.city,x.km!=null?x.km+" км":"",x.rating_count?"★ "+x.rating+" ("+x.rating_count+")":""].filter(Boolean).join(" · ");
+}
+function detail(x){
+  const box=node("section","","details");
+  box.append(node("small",meta(x)),node("h2",x.name),node("strong",x.price));
+  for(const line of [x.price_disclaimer,x.description,x.address,
+    x.people_number_max?"До "+x.people_number_max+" осіб":"",
+    x.duration_min?x.duration_min+" хв":"",
+    x.pay.join(" · ")]) if(line) box.append(node("p",line));
+  box.append(button("До каталогу",()=>modal.close(),"primary"));
+  panel.replaceChildren(cover(x),box);
+  modal.showModal();
+  modal.scrollTop=0;
+}
+function card(x){
+  const el=node("article"), open=()=>detail(x);
+  const image=button("",open,"picture");
+  image.setAttribute("aria-label",x.name);
+  image.append(cover(x));
+  const info=node("div","","info"), title=button("",open);
+  title.append(node("h3",x.name));
+  info.append(node("small",meta(x)),node("div"),title,node("div",x.price,"price"));
+  el.append(image,info);
+  return el;
+}
+const results=f=>select(rows,q.value,category,f,sort.selectedIndex);
+const values=k=>[...new Set(rows.map(x=>x[k]).filter(Boolean))].sort();
 function filterDialog(){
-let f={...filters};
-let fields=[['town','Населений пункт',['Всі','Поляниця','Татарів','Яблуниця']],['cost','Ціна за пропозицію, до',[600,800,1200,1500,2000],' грн'],['rating','Рейтинг',[0,3.5,4,4.5,4.9],'+'],['km','Відстань від Буковеля, до',[5,10,15,20],' км'],['pay','Спосіб оплати',['Всі','Картка','Готівка']]];
-show('<section class="details"><h2>Фільтри</h2>'+fields.map(([k,l,opts,unit])=>'<label>'+l+'<select id="'+k+'">'+opts.map(a=>'<option value="'+a+'" '+(a===f[k]?'selected':'')+'>'+(a===0?'Всі':a+(unit||''))+'</option>').join('')+'</select></label>').join('')+'<button class="primary" id="apply"></button><button id="clear">Очистити</button></section>');
-function update(){fields.forEach(([k])=>{let v=$('#'+k).value;f[k]=typeof initial[k]==='number'?+v:v});$('#apply').textContent='Показати результати · '+find(f).length}
-fields.forEach(([k])=>$('#'+k).onchange=update);update();$('#clear').onclick=()=>{fields.forEach(([k])=>$('#'+k).value=initial[k]);update()};$('#apply').onclick=()=>{filters=f;modal.close();render()}
+  const draft={...filters}, box=node("section","","details");
+  box.append(node("h2","Фільтри"));
+  const apply=button("",()=>{filters=draft;modal.close();render()},"primary");
+  const count=()=>apply.textContent="Показати результати · "+results(draft).length;
+  for(const [k,label,options] of [
+    ["city","Населений пункт",values("city")],
+    ["cost","Ціна до, грн",[300,500,800,1200,2000,3000,5000]],
+    ["rating","Мінімальний рейтинг",[3,4,4.5,4.9]],
+    ["km","Відстань від Буковеля до, км",[5,10,15,20,50]],
+    ["pay","Спосіб оплати",[...new Set(rows.flatMap(x=>x.pay))]]
+  ]){
+    const field=node("label",label), el=node("select");
+    el.id=k;
+    el.add(new Option("Усі",""));
+    for(const v of options) el.add(new Option(v,v));
+    el.value=draft[k]||"";
+    el.onchange=()=>{draft[k]=el.value;count()};
+    field.append(el);
+    box.append(field);
+  }
+  count();
+  box.append(apply,button("Очистити",()=>box.querySelectorAll("select").forEach(el=>{el.value="";el.onchange()})));
+  panel.replaceChildren(box);
+  modal.showModal();
+  modal.scrollTop=0;
 }
-q.oninput=render;sort.onchange=render;modal.onclick=e=>{if(e.target===modal)modal.close()};render()
+function reset(){category="";filters={};q.value="";sort.selectedIndex=0;render()}
+function render(){
+  const matches=results(filters);
+  $("#title").textContent="Дозвілля · "+matches.length;
+  const n=Object.values(filters).filter(Boolean).length;
+  chips.replaceChildren(button("Фільтри"+(n?" · "+n:""),filterDialog,n?"active":""));
+  for(const c of ["",...values("cat")]){
+    chips.append(button(c||"Усі",()=>{category=c;render()},category===c?"active":""));
+  }
+  grid.replaceChildren(...matches.map(card));
+  if(!matches.length){
+    const empty=node("div",rows.length?"Нічого не знайдено":"Поки немає активних пропозицій","empty");
+    empty.append(node("div"),rows.length?button("Очистити все",reset):button("Оновити",load));
+    grid.append(empty);
+  }
+}
+async function load(){
+  q.disabled=sort.disabled=true;
+  grid.replaceChildren();
+  $("#title").textContent="Завантажуємо каталог…";
+  try{
+    rows=await catalog();
+    render();
+    q.disabled=sort.disabled=false;
+  }catch(error){
+    console.error(error);
+    $("#title").textContent="Не вдалося завантажити каталог";
+    grid.replaceChildren(button("Спробувати ще",load));
+  }
+}
+q.oninput=sort.onchange=render;
+$(".close").onclick=()=>modal.close();
+modal.onclick=e=>{if(e.target===modal)modal.close()};
+load();
 </script></html>
