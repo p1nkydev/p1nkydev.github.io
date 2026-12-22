@@ -30,7 +30,7 @@ input:focus-visible+span{outline:3px solid orange}
 .reading .service{display:block;padding:0;max-width:680px;background:white;min-height:100dvh}
 .back{position:sticky;top:0;text-align:left;border:0;border-radius:0;width:100%;padding:16px 20px;font-weight:650}
 @media(max-width:420px){.actions button{padding:10px;font-size:14px}}
-.detail-block{padding:16px;border:1px solid #e0e7df;border-radius:16px;background:#fafbf8;display:grid;gap:6px}.detail-block h3{font-size:14px;color:#596f64}.detail-block p{font-size:16px}.detail-block .amount{font-size:26px}.pay-list{display:flex;flex-wrap:wrap;gap:8px}.pay-list span{background:#e8f1eb;padding:6px 12px;border-radius:12px}.detail-block a{color:#145844;font-weight:600}.back{z-index:2;background:white}</style><meta name="robots" content="noindex">
+.detail-block{padding:16px;border:1px solid #e0e7df;border-radius:16px;background:#fafbf8;display:grid;gap:6px}.detail-block h3{font-size:14px;color:#596f64}.detail-block p{font-size:16px}.detail-block .amount{font-size:26px}.pay-list{display:flex;flex-wrap:wrap;gap:8px}.pay-list span{background:#e8f1eb;padding:6px 12px;border-radius:12px}.detail-block a{color:#145844;font-weight:600}.back{z-index:2;background:white}.detail-block form:not([hidden]){display:grid;gap:12px}.detail-block form label{display:grid;gap:4px}.detail-block form[hidden]{display:none}</style><meta name="robots" content="noindex">
 <header><strong><svg width="38" height="32" viewBox="0 0 38 32"><path d="M1 28 14 4 27 28H1" fill="#115842"/><path d="M15 28 26 9 37 28" fill="#80b593"/><circle cx="26" cy="5" r="4" fill="#ed9839"/></svg>Porada</strong><span class="badge">Тестовий каталог</span></header>
 <main><section class="hero"><div class="eyebrow">БУКОВЕЛЬ І ОКОЛИЦІ</div><h1>Куди за враженнями?</h1><input type="search" id="q" placeholder="Пошук місця або розваги" aria-label="Пошук"></section>
 <div class="controls" id="chips"></div><div class="row"><h2 id="title"></h2><select id="sort" aria-label="Сортування"><option>За назвою</option><option>Спочатку дешевші</option><option>За рейтингом</option><option>Ближче до Буковеля</option></select></div><div id="grid"></div></main>
@@ -117,9 +117,30 @@ function detail(x,full){
   const status=node("p",""),start=node("select"),end=node("select");start.setAttribute("aria-label","Початок");end.setAttribute("aria-label","Завершення");
   const time=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
   const option=(t)=>{const o=node("option",time(t));o.value=t;return o};
+  const form=node("form");form.hidden=true;
+  const field=(label,type)=>{const l=node("label",label),i=node("input");i.type=type;i.required=true;l.append(i);form.append(l);return i};
+  const guests=field("Кількість людей","number");guests.min=x.people_number_min||1;guests.max=x.people_number_max||100;guests.value=guests.min;
+  const customer=field("Ім’я","text");customer.maxLength=100;
+  const phone=field("Телефон (+380…)","tel");phone.pattern="\\+380[0-9]{9}";
+  const note=field("Коментар","text");note.required=false;note.maxLength=500;
+  const submit=node("button","Забронювати","primary");submit.type="submit";form.append(submit);
+  let client, pendingKey, pendingId;
+  form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;
+    const payload={sid:x.id,day_key:date.value,first_min:Number(start.value),last_min:Number(end.value),guests:Number(guests.value),customer:customer.value.trim(),phone:phone.value.trim(),note:note.value.trim()};
+    const fingerprint=JSON.stringify(payload);if(fingerprint!==pendingKey){pendingKey=fingerprint;pendingId=crypto.randomUUID()}
+    try{
+      if(!client){const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");client=createClient("https://sxurwurncwgbudxsxsvk.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN4dXJ3dXJuY3dnYnVkeHN4c3ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjQ1NzAyMDksImV4cCI6MjA0MDE0NjIwOX0.DyH2EiPizllJcjS6cCIYwGT2SobXWdDFwNJLsVy3jBs")}
+      const {data:sessionData,error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;
+      if(!sessionData.session){const {error}=await client.auth.signInAnonymously();if(error)throw error}
+      const {data,error}=await client.rpc("porada_web_reserve",{...payload,request_id:pendingId});if(error)throw error;
+      if(data.state==="submitted"){form.hidden=true;start.hidden=end.hidden=true;status.textContent="Бронювання створено";pendingKey=null;return}
+      if(data.state==="busy"){await availability();status.textContent="Цей час уже зайнято. Оберіть інший.";return}
+      status.textContent=data.state==="slow"?"Забагато спроб. Спробуйте пізніше.":"Не вдалося створити бронювання. Перевірте дані.";
+    }catch(e){status.textContent="Не вдалося створити бронювання. Спробуйте ще раз.";console.error(e.message)}finally{submit.disabled=false}
+  };
   let seq=0;
   async function availability(){
-    const n=++seq;start.hidden=end.hidden=true;status.textContent="Перевіряємо доступність…";
+    const n=++seq;form.hidden=true;start.hidden=end.hidden=true;status.textContent="Перевіряємо доступність…";
     try{
       const res=await fetch("https://sxurwurncwgbudxsxsvk.supabase.co/rest/v1/rpc/porada_web_reserve",{method:"POST",headers:{apikey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN4dXJ3dXJuY3dnYnVkeHN4c3ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjQ1NzAyMDksImV4cCI6MjA0MDE0NjIwOX0.DyH2EiPizllJcjS6cCIYwGT2SobXWdDFwNJLsVy3jBs","Content-Type":"application/json"},body:JSON.stringify({sid:x.id,day_key:date.value}),signal:AbortSignal.timeout(10000)});
       if(!res.ok)throw Error("HTTP "+res.status);
@@ -127,11 +148,11 @@ function detail(x,full){
       if(a.state!=="ready"){status.textContent=({contact:"Час потрібно узгодити з власником",closed:"Вихідний",unknown:"Графік уточнюється",invalid:"Дата недоступна"})[a.state]||"Доступність не визначена";return}
       if(!a.slots.length){status.textContent="Вільного часу немає";return}
       start.replaceChildren(...a.slots.map(option));start.hidden=end.hidden=false;
-      start.onchange=()=>{const ends=[];for(let t=+start.value;a.slots.includes(t);t+=a.step)ends.push(t+a.step);end.replaceChildren(...ends.map(option))};start.onchange();
-      status.textContent="Оберіть вільний час. Створення бронювання ще не підключено.";
+      start.onchange=()=>{const ends=[];for(let t=+start.value;Number(a.step)>0&&a.slots.includes(t);t+=Number(a.step))ends.push(t+Number(a.step));end.replaceChildren(...ends.map(option))};start.onchange();
+      form.hidden=false;status.textContent="Оберіть вільний час і заповніть контактні дані.";
     }catch(e){if(n===seq)status.textContent="Не вдалося перевірити доступність. Спробуйте ще раз."}
   }
-  date.onchange=availability;booking.append(date,status,start,end,button("Перевірити доступність",availability));start.hidden=end.hidden=true;box.append(booking);
+  date.onchange=availability;booking.append(date,status,start,end,button("Перевірити доступність",availability),form);start.hidden=end.hidden=true;box.append(booking);
   box.append(button("До каталогу",back,"primary"));
   if(full){
     const nav=button("←  До каталогу",back,"back");
