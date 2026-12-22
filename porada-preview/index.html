@@ -30,7 +30,19 @@ input:focus-visible+span{outline:3px solid orange}
 .reading .service{display:block;padding:0;max-width:680px;background:white;min-height:100dvh}
 .back{position:sticky;top:0;text-align:left;border:0;border-radius:0;width:100%;padding:16px 20px;font-weight:650}
 @media(max-width:420px){.actions button{padding:10px;font-size:14px}}
-.detail-block{padding:16px;border:1px solid #e0e7df;border-radius:16px;background:#fafbf8;display:grid;gap:6px}.detail-block h3{font-size:14px;color:#596f64}.detail-block p{font-size:16px}.detail-block .amount{font-size:26px}.pay-list{display:flex;flex-wrap:wrap;gap:8px}.pay-list span{background:#e8f1eb;padding:6px 12px;border-radius:12px}.detail-block a{color:#145844;font-weight:600}.back{z-index:2;background:white}.detail-block form:not([hidden]){display:grid;gap:12px}.detail-block form label{display:grid;gap:4px}.detail-block form[hidden]{display:none}</style><meta name="robots" content="noindex">
+.detail-block{padding:16px;border:1px solid #e0e7df;border-radius:16px;background:#fafbf8;display:grid;gap:6px}.detail-block h3{font-size:14px;color:#596f64}.detail-block p{font-size:16px}.detail-block .amount{font-size:26px}.pay-list{display:flex;flex-wrap:wrap;gap:8px}.pay-list span{background:#e8f1eb;padding:6px 12px;border-radius:12px}.detail-block a{color:#145844;font-weight:600}.back{z-index:2;background:white}.detail-block form:not([hidden]){display:grid;gap:12px}.detail-block form label{display:grid;gap:4px}.detail-block form[hidden]{display:none}.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.facts section{align-content:start;padding:13px}
+.booking{gap:14px;scroll-margin-top:14px;background:white}
+.booking h3{font-size:21px;color:inherit}
+.booking [hidden]{display:none}
+.booking :is(input,select,label,form),.details,.detail-block{min-width:0}
+.booking .times:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:7px;max-height:210px;overflow:auto;padding:3px}
+.times button{padding:10px 4px;border-radius:12px;font-variant-numeric:tabular-nums}
+.times button[aria-pressed=true]{background:#145844;color:white}
+.booking button:disabled{cursor:wait;opacity:.65}
+.booking p:empty{display:none}
+.booking .summary{background:#eef6ef;color:#145844;padding:12px;border-radius:12px;font-weight:600}
+</style><meta name="robots" content="noindex">
 <header><strong><svg width="38" height="32" viewBox="0 0 38 32"><path d="M1 28 14 4 27 28H1" fill="#115842"/><path d="M15 28 26 9 37 28" fill="#80b593"/><circle cx="26" cy="5" r="4" fill="#ed9839"/></svg>Porada</strong><span class="badge">Тестовий каталог</span></header>
 <main><section class="hero"><div class="eyebrow">БУКОВЕЛЬ І ОКОЛИЦІ</div><h1>Куди за враженнями?</h1><input type="search" id="q" placeholder="Пошук місця або розваги" aria-label="Пошук"></section>
 <div class="controls" id="chips"></div><div class="row"><h2 id="title"></h2><select id="sort" aria-label="Сортування"><option>За назвою</option><option>Спочатку дешевші</option><option>За рейтингом</option><option>Ближче до Буковеля</option></select></div><div id="grid"></div></main>
@@ -106,26 +118,50 @@ function detail(x,full){
   section("Адреса",node("p",address||"Уточнюйте адресу"),...(address?[map]:[]));
   const pay=node("div","","pay-list");for(const p of x.pay)pay.append(node("span",p));
   section("Способи оплати",x.pay.length?pay:node("p","Уточнюйте у власника"));
-  for(const line of [
-    x.people_number_max?"До "+x.people_number_max+" осіб":"",
-    x.duration_min>24 || x.duration_max>24 ? "Тривалість уточнюйте" : x.duration_min ? x.duration_min+(x.duration_max>x.duration_min?"–"+x.duration_max:"")+" год":"",
-    ]) if(line) box.append(node("p",line));
-  const booking=node("section","","detail-block");booking.append(node("h3","Бронювання"));
+  const range=(min,max,unit="")=>{
+    if(min&&max)return (min==max?min:min+"–"+max)+unit;
+    return min?"Від "+min+unit:max?"До "+max+unit:"Уточнюйте у власника";
+  };
+  const facts=node("div","","facts");
+  section("Кількість осіб",node("strong",range(x.people_number_min,x.people_number_max)));
+  facts.append(box.lastChild);
+  section("Тривалість",node("strong",x.duration_min>24||x.duration_max>24?"Уточнюйте у власника":range(x.duration_min,x.duration_max," год")));
+  facts.append(box.lastChild);
+  box.append(facts);
+  const booking=node("section","","detail-block booking");
+  const jump=button("Обрати час",()=>booking.scrollIntoView({block:"start"}),"primary");
+  box.querySelector(".detail-block").append(jump);
+  booking.append(node("h3","Бронювання"));
   const date=node("input");date.type="date";
   const today=new Date();const day=d=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
   date.min=day(today);date.max=day(new Date(+today+29*86400000));date.value=date.min;
-  const status=node("p",""),start=node("select"),end=node("select");start.setAttribute("aria-label","Початок");end.setAttribute("aria-label","Завершення");
+  const status=node("p",""),start=node("input"),end=node("select");start.setAttribute("aria-label","Початок");end.setAttribute("aria-label","Завершення");
   const time=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
-  const option=(t)=>{const o=node("option",time(t));o.value=t;return o};
+  const dateLabel=node("label","Дата");dateLabel.append(date);
+  const times=node("div","","times"),summary=node("p","","summary"),feedback=node("p");
+  status.setAttribute("role","status");feedback.setAttribute("role","alert");
+  const retry=button("Спробувати ще раз",availability);
+  const until=node("label","Завершення");until.append(end);
+  const formatDate=()=>new Date(date.value+"T12:00:00").toLocaleDateString("uk-UA",{day:"numeric",month:"long"});
+  const recap=()=>summary.textContent=formatDate()+" · "+time(+start.value)+" – "+time(+end.value);
+  end.onchange=recap;
   const form=node("form");form.hidden=true;
   const field=(label,type)=>{const l=node("label",label),i=node("input");i.type=type;i.required=true;l.append(i);form.append(l);return i};
-  const guests=field("Кількість людей","number");guests.min=x.people_number_min||1;guests.max=x.people_number_max||100;guests.value=guests.min;
+  form.append(until,summary);
+  const guests=field("Кількість осіб","number");guests.min=x.people_number_min||1;guests.max=x.people_number_max||100;guests.value=guests.min;
   const customer=field("Ім’я","text");customer.maxLength=100;
   const phone=field("Телефон (+380…)","tel");phone.pattern="\\+380[0-9]{9}";
   const note=field("Коментар","text");note.required=false;note.maxLength=500;
-  const submit=node("button","Забронювати","primary");submit.type="submit";form.append(submit);
+  const submit=node("button","Забронювати","primary");submit.type="submit";customer.autocomplete="name";phone.autocomplete="tel";phone.placeholder="+380671234567";
+  phone.oninput=()=>{let digits=phone.value.replace(/\D/g,"");if(digits.startsWith("0"))digits="38"+digits;phone.value=digits?"+"+digits:""};
+  note.parentNode.firstChild.textContent="Коментар (необов’язково)";
+  form.append(feedback,submit);
+  function lock(busy){
+    for(const el of [date,...times.children,...form.elements])el.disabled=busy;
+    submit.textContent=busy?"Надсилаємо…":"Забронювати";
+  }
   let client, pendingKey, pendingId;
-  form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;
+  form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;lock(true);feedback.textContent="";
     const payload={sid:x.id,day_key:date.value,first_min:Number(start.value),last_min:Number(end.value),guests:Number(guests.value),customer:customer.value.trim(),phone:phone.value.trim(),note:note.value.trim()};
     const fingerprint=JSON.stringify(payload);if(fingerprint!==pendingKey){pendingKey=fingerprint;pendingId=crypto.randomUUID()}
     try{
@@ -133,27 +169,48 @@ function detail(x,full){
       const {data:sessionData,error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;
       if(!sessionData.session){const {error}=await client.auth.signInAnonymously();if(error)throw error}
       const {data,error}=await client.rpc("porada_web_reserve",{...payload,request_id:pendingId});if(error)throw error;
-      if(data.state==="submitted"){form.hidden=true;start.hidden=end.hidden=true;status.textContent="Бронювання створено";pendingKey=null;return}
-      if(data.state==="busy"){await availability();status.textContent="Цей час уже зайнято. Оберіть інший.";return}
-      status.textContent=data.state==="slow"?"Забагато спроб. Спробуйте пізніше.":"Не вдалося створити бронювання. Перевірте дані.";
-    }catch(e){status.textContent="Не вдалося створити бронювання. Спробуйте ще раз.";console.error(e.message)}finally{submit.disabled=false}
+      if(data.state==="submitted"){booking.replaceChildren(node("h3","Заявку надіслано"),summary,node("p","Очікуйте підтвердження від власника."));jump.remove();booking.scrollIntoView({block:"center"});pendingKey=null;return}
+      if(data.state==="busy"){await availability();status.prepend("Цей час уже зайнято. ");booking.scrollIntoView({block:"start"});return}
+      feedback.textContent=data.state==="slow"?"Забагато спроб. Спробуйте пізніше.":"Не вдалося створити бронювання. Перевірте дані.";
+    }catch(e){feedback.textContent="Не вдалося створити бронювання. Спробуйте ще раз.";console.error(e.message)}finally{lock(false)}
   };
   let seq=0;
   async function availability(){
-    const n=++seq;form.hidden=true;start.hidden=end.hidden=true;status.textContent="Перевіряємо доступність…";
+    const n=++seq;form.hidden=times.hidden=retry.hidden=true;times.replaceChildren();feedback.textContent="";
+    if(!date.value||!date.validity.valid){status.textContent="Оберіть дату в межах наступних 30 днів.";return}
+    status.textContent="Перевіряємо доступність…";
     try{
       const res=await fetch("https://sxurwurncwgbudxsxsvk.supabase.co/rest/v1/rpc/porada_web_reserve",{method:"POST",headers:{apikey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN4dXJ3dXJuY3dnYnVkeHN4c3ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjQ1NzAyMDksImV4cCI6MjA0MDE0NjIwOX0.DyH2EiPizllJcjS6cCIYwGT2SobXWdDFwNJLsVy3jBs","Content-Type":"application/json"},body:JSON.stringify({sid:x.id,day_key:date.value}),signal:AbortSignal.timeout(10000)});
       if(!res.ok)throw Error("HTTP "+res.status);
       const a=await res.json();if(n!==seq)return;
       if(a.state!=="ready"){status.textContent=({contact:"Час потрібно узгодити з власником",closed:"Вихідний",unknown:"Графік уточнюється",invalid:"Дата недоступна"})[a.state]||"Доступність не визначена";return}
       if(!a.slots.length){status.textContent="Вільного часу немає";return}
-      start.replaceChildren(...a.slots.map(option));start.hidden=end.hidden=false;
-      start.onchange=()=>{const ends=[];for(let t=+start.value;Number(a.step)>0&&a.slots.includes(t);t+=Number(a.step))ends.push(t+Number(a.step));end.replaceChildren(...ends.map(option))};start.onchange();
-      form.hidden=false;status.textContent="Оберіть вільний час і заповніть контактні дані.";
-    }catch(e){if(n===seq)status.textContent="Не вдалося перевірити доступність. Спробуйте ще раз."}
+      const step=Number(a.step),slots=new Set(a.slots.map(Number));
+      if(!Number.isInteger(step)||step<=0)throw Error("Invalid slot interval");
+      for(const minute of [...slots].sort((a,b)=>a-b)){
+        const choice=button(time(minute),()=>{
+          start.value=minute;
+          for(const btn of times.children)btn.setAttribute("aria-pressed",String(btn===choice));
+          end.replaceChildren();
+          for(let t=minute;slots.has(t)&&t<1440;t+=step){
+            const option=node("option",time(t+step)+" · "+(t+step-minute)+" хв");
+            option.value=t+step;end.append(option);
+          }
+          until.hidden=end.options.length<2;
+          feedback.textContent="";form.hidden=false;recap();
+        });
+        choice.setAttribute("aria-pressed","false");
+        times.append(choice);
+      }
+      times.hidden=false;status.textContent="Оберіть час початку";
+    }catch(e){
+      if(n===seq){retry.hidden=false;status.textContent="Не вдалося завантажити вільні години."}
+    }
   }
-  date.onchange=availability;booking.append(date,status,start,end,button("Перевірити доступність",availability),form);start.hidden=end.hidden=true;box.append(booking);
-  box.append(button("До каталогу",back,"primary"));
+  date.onchange=availability;
+  booking.append(dateLabel,status,retry,times,form);
+  box.append(booking,button("До каталогу",back));
+  availability();
   if(full){
     const nav=button("←  До каталогу",back,"back");
     page.append(nav,cover(x),box);
